@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메타 지우개 PC용</title>
+<style>
+/* VOICE: 차분한 도구. 쉬운 말, 한 화면에 할 일 하나
+   IDEA: 지우개 쟁반 — 사진을 올리면 문질러진 깨끗한 사본이 나와요
+   PICTURE: 사진을 올리는 쟁반과 결과 카드가 곧 그림
+   COLOUR: 앱 아이콘의 보라 하나 + 라벤더 종이 + 진한 잉크 (밤에는 같은 보라를 밝게)
+   TYPE: 기기의 한글 글꼴(인터넷 요청 없음) · LAYOUT: 880px 한 기둥, 제목 → 쟁반 → 결과 → 설명 */
+:root{color-scheme:light dark;--bg:#f6f3fb;--card:#fff;--chip:#efe9fb;--line:#dcd3ec;--ink:#1d1b22;--sub:#625b6d;--acc:#6d3fe0;--on:#fff;--ok:#1f7a3a;--warn:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141218;--card:#221f29;--chip:#2e2938;--line:#3a3445;--ink:#ece6f0;--sub:#a9a1b5;--acc:#c2a8ff;--on:#22114a;--ok:#7fd49a;--warn:#ffb4a9}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141218;--card:#221f29;--chip:#2e2938;--line:#3a3445;--ink:#ece6f0;--sub:#a9a1b5;--acc:#c2a8ff;--on:#22114a;--ok:#7fd49a;--warn:#ffb4a9}:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:880px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 56px}
+button,label.btn{font:inherit;font-weight:700;min-height:44px;border-radius:12px;padding:10px 16px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--acc)}
+button.fill{background:var(--acc);border-color:var(--acc);color:var(--on)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible+span,label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<style>
+.top{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(32px,6vw,44px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+.ver{color:var(--sub);font-size:14px;padding-bottom:4px}
+.lead{margin:10px 0 0;color:var(--sub);max-width:60ch}
+.safe{display:inline-flex;gap:8px;align-items:center;margin-top:12px;padding:6px 12px;border-radius:999px;background:var(--chip);font-size:14px;font-weight:700}
+.safe svg{flex:none}
+</style>
+<header>
+  <div class="top"><h1>메타 지우개</h1><span class="ver">PC용 · 앱 1.0.0.5와 같은 규칙</span></div>
+  <p class="lead">NovelAI 그림에 남는 프롬프트 · 작가 태그 · 시드 · 투명도에 숨긴 정보, 사진의 EXIF · GPS를 지워요. 그림의 해상도 · 화질 · 색 · 투명도는 그대로예요.</p>
+  <div class="safe"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l6 2.5v4C14 11 11.4 14 8 15 4.6 14 2 11 2 7.5v-4z" fill="var(--acc)"/><path d="M5 8l2 2 4-4" stroke="var(--on)" stroke-width="1.8" fill="none"/></svg>그림은 이 기기 안에서만 처리돼요 · 업로드 없음</div>
+</header>
+
+<style>
+.tray{margin-top:22px;background:var(--card);border-radius:22px;padding:18px;box-shadow:0 1px 0 var(--line),0 12px 32px -18px rgba(60,30,140,.35)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--chip);border-radius:14px;padding:5px}
+.modes input{position:absolute;opacity:0;pointer-events:none}
+.modes span{display:block;text-align:center;font-weight:700;padding:10px;border-radius:10px;cursor:pointer;color:var(--sub)}
+.modes input:checked+span{background:var(--card);color:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.drop{position:relative;display:grid;place-items:center;text-align:center;gap:6px;margin-top:14px;min-height:220px;border:2px dashed var(--line);border-radius:18px;padding:24px 16px;cursor:pointer;background:linear-gradient(var(--card),var(--card)) padding-box}
+.drop.over{border-color:var(--acc);background:var(--chip)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop b{font-size:20px}.drop small{color:var(--sub);font-size:14px}
+.drop svg{width:min(240px,70%);height:auto}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.opt input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc);flex:none}
+.opt small{display:block;color:var(--sub);font-size:13px}
+.warn{color:var(--warn);font-weight:700;font-size:14px}
+</style>
+<section class="tray" aria-label="사진 올리기">
+  <div class="modes" role="radiogroup" aria-label="하는 일">
+    <label><input type="radio" name="mode" value="clean" checked><span>지우기</span></label>
+    <label><input type="radio" name="mode" value="check"><span>검사만 하기</span></label>
+  </div>
+  <label class="drop" id="drop">
+    <input id="pick" type="file" multiple accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" aria-label="사진 고르기">
+    <svg viewBox="0 0 240 120" aria-hidden="true">
+      <rect x="20" y="88" width="200" height="14" rx="7" fill="var(--chip)"/>
+      <g transform="rotate(-24 120 60)"><rect x="62" y="40" width="74" height="40" rx="9" fill="var(--acc)"/><rect x="140" y="40" width="44" height="40" rx="9" fill="var(--acc)" opacity=".55"/><rect x="66" y="44" width="66" height="8" rx="4" fill="#fff" opacity=".25"/></g>
+      <path d="M196 22l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="var(--acc)"/><path d="M40 30l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="var(--acc)" opacity=".6"/>
+    </svg>
+    <b id="dropText">사진을 끌어다 놓거나 눌러서 고르세요</b>
+    <small>여러 장 한 번에 · PNG · JPG · WebP · 한 장 80MB까지</small>
+  </label>
+  <div class="opts">
+    <label class="opt"><input type="checkbox" id="rename" checked><span>파일 이름도 바꾸기<small>NAI는 파일 이름에 프롬프트 앞부분과 시드를 넣어요. 켜 두면 clean_날짜_시각_번호로 저장해요.</small></span></label>
+    <label class="opt"><input type="checkbox" id="lock" checked><span>원본 색값 고정<small>RGB 값에 숨은 정보가 있으면 지우지 않고 알려 줘요. 끄면 해당 비트만 고쳐요(색이 1 정도 달라질 수 있어요).</small></span></label>
+  </div>
+  <p class="warn" id="old" hidden>이 브라우저는 너무 오래돼서 쓸 수 없어요. 최신 크롬 · 사파리 · 삼성 인터넷 · 파이어폭스로 열어 주세요.</p>
+</section>
+
+<style>
+.prog{margin-top:18px}.prog[hidden]{display:none}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.prog p{margin:0 0 6px;font-weight:700}
+.head{margin-top:26px;display:grid;gap:10px}.head[hidden]{display:none}
+.head h2{margin:0;font-size:22px;line-height:1.25}
+.sum{margin:0;color:var(--sub);white-space:pre-line}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.acts button{flex:1 1 150px;white-space:nowrap}
+.note{margin:0;font-size:14px;color:var(--sub)}
+</style>
+<section class="prog" id="prog" hidden aria-live="polite"><p id="progText"></p><div class="bar"><i id="progBar"></i></div></section>
+<section class="head" id="head" hidden>
+  <h2 id="headTitle">결과</h2>
+  <p class="sum" id="headSum"></p>
+  <div class="acts">
+    <button class="fill" id="saveAll">💾 모두 저장하기</button>
+    <button id="zipAll">🗜 ZIP 한 파일로</button>
+    <button id="clear">목록 비우기</button>
+  </div>
+  <p class="note" id="saveNote">지운 사진은 [저장하기]를 눌러야 저장돼요.</p>
+</section>
+
+<style>
+.list{display:grid;gap:12px;margin-top:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}
+.card{background:var(--card);border-radius:18px;padding:14px;display:grid;gap:10px;align-content:start}
+.row{display:flex;gap:12px;align-items:center}
+.thumb{width:72px;height:72px;border-radius:12px;object-fit:cover;background:var(--chip);flex:none}
+.t{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{font-weight:700;font-size:15px}.st.ok{color:var(--ok)}.st.bad{color:var(--warn)}.st.wait{color:var(--sub)}
+.lines{margin:0;font-size:14px;color:var(--sub);white-space:pre-line}
+.btns{display:flex;flex-wrap:wrap;gap:8px}.btns button{flex:1 1 120px;min-height:40px;padding:8px 12px}
+details{background:var(--chip);border-radius:12px;padding:10px 12px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+.cats{list-style:none;margin:8px 0;padding:0;display:grid;gap:2px;font-size:14px}
+.cats .y{color:var(--ok);font-weight:700}.cats .y.c{color:var(--warn)}.cats .n{color:var(--sub)}
+.found{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin:6px 0 0;user-select:text}
+</style>
+<section class="list" id="list" aria-live="polite"></section>
+
+<style>
+.how{margin-top:34px;background:var(--chip);border-radius:18px;padding:18px 20px}
+.how h2{margin:0 0 8px;font-size:20px}.how ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.how li{max-width:70ch}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(92vw,520px);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:9}
+.toast[hidden]{display:none}
+</style>
+<section class="how">
+  <h2>어떻게 지우나요?</h2>
+  <ul>
+    <li>글 정보를 모두 빼요: 프롬프트 · 네거티브 프롬프트 · 작가 태그 · 시드 · 샘플러 · 모델 · 설정, EXIF · GPS · XMP · IPTC · 주석 · Software · 내장 미리보기 · PNG tEXt/zTXt/iTXt.</li>
+    <li>NAI는 같은 정보를 투명도 채널의 맨 끝 자리에도 숨겨요. 글 정보만 지우면 작가 태그가 다시 보여요. 이것도 지워요 (완전 투명 · 불투명은 그대로, 중간값은 최대 1/255).</li>
+    <li>JPG · WebP는 압축 데이터를 그대로 두고 정보만 빼서 화질이 떨어지지 않아요. 색 프로필은 색 변환값만 남겨요. 돌려 찍은 사진은 방향 한 칸만 남겨요.</li>
+    <li>지운 다음 결과 파일을 처음부터 다시 검사해서 남은 게 없을 때만 저장할 수 있어요.</li>
+    <li>[저장하기]를 눌러야 저장돼요. 아이폰은 저장 화면에서 '이미지 저장'을 고르면 사진 앱에 들어가요.</li>
+    <li>움직이는 그림, 여러 장이 든 HDR JPG, 팔레트 PNG의 숨은 정보는 지원하지 않아요. 그림 속에 그려진 서명이나 워터마크는 지우지 않아요.</li>
+  </ul>
+</section>
+<style>
+.sheet{position:fixed;inset:0;z-index:8;background:rgba(10,8,20,.72);display:grid;place-items:end center}
+.sheet[hidden]{display:none}
+.sheet .box{background:var(--card);width:min(100%,720px);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom));display:grid;gap:12px}
+.sheet h3{margin:0;font-size:20px;line-height:1.3}
+.sheet ul{margin:0;padding-left:1.2em;color:var(--sub);font-size:15px}
+.sheet figure{margin:0;display:grid;gap:6px}
+.sheet img{width:100%;height:auto;border-radius:12px;background:var(--chip);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.sheet figcaption{font-size:13px;color:var(--sub);overflow-wrap:anywhere}
+</style>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="box">
+    <h3 id="sheetTitle">그림을 길게 눌러 저장하세요</h3>
+    <ul>
+      <li>아이폰: 그림을 꾹 누르고 <b>'사진 앱에 저장'</b></li>
+      <li>안드로이드: 그림을 꾹 누르고 <b>'이미지 다운로드'</b></li>
+      <li>컴퓨터: 오른쪽 클릭 → <b>'이미지를 다른 이름으로 저장'</b></li>
+      <li>여기 보이는 그림은 이미 정보를 지운 그림이에요. 저장한 뒤 [저장했어요]를 눌러 주세요.</li>
+    </ul>
+    <div id="sheetImgs" style="display:grid;gap:14px"></div>
+    <div class="acts"><button class="fill" id="sheetDone">✓ 저장했어요</button><button id="sheetClose">닫기</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+</main>
+
+<script>
+// 메타 지우개 웹판의 속 — Android 앱의 Cleaner.kt 와 같은 규칙을 브라우저용 JavaScript 로 옮긴 것.
+// 그림은 이 기기 안에서만 다뤄요 (네트워크 요청 없음). zlib 은 브라우저 기본 CompressionStream 을 써요.
+const MetaCore = (() => {
+  const TEXT_MAX = 6000;
+  const STEALTH_MAX_BITS = 4 * 1024 * 1024 * 8 + 256;
+  const ICC_LIMIT = 4 * 1024 * 1024;
+  const PREVIEW = 32768;
+  const ICC_ERROR = '이 색 프로필은 원래 색감을 보장할 수 없어 처리를 중단했어요.';
+  const PIXEL_ERROR = '원본 화질을 검증할 수 없어 저장을 중단했어요.';
+  const PROFILE_NOTE = '색 표현에 필요한 ICC 변환값은 보존했어요.';
+
+  class CleanFail extends Error {}
+  const fail = (m) => { throw new CleanFail(m); };
+
+  // ─────────── 바이트 ───────────
+  const be16 = (b, p) => (b[p] << 8) | b[p + 1];
+  const be32 = (b, p) => ((b[p] << 24) | (b[p + 1] << 16) | (b[p + 2] << 8) | b[p + 3]) >>> 0;
+  const le32 = (b, p) => (b[p] | (b[p + 1] << 8) | (b[p + 2] << 16) | (b[p + 3] << 24)) >>> 0;
+  const put32 = (b, p, v) => { b[p] = (v >>> 24) & 255; b[p + 1] = (v >>> 16) & 255; b[p + 2] = (v >>> 8) & 255; b[p + 3] = v & 255; };
+  const putLe32 = (b, p, v) => { b[p] = v & 255; b[p + 1] = (v >>> 8) & 255; b[p + 2] = (v >>> 16) & 255; b[p + 3] = (v >>> 24) & 255; };
+  const ascii = (b, p, n) => { if (p < 0 || p + n > b.length) return ''; let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(b[p + i]); return s; };
+  const bytesOf = (s) => { const o = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) o[i] = s.charCodeAt(i) & 255; return o; };
+  const startsWith = (b, p, s) => { if (p < 0 || p + s.length > b.length) return false; for (let i = 0; i < s.length; i++) if (b[p + i] !== s.charCodeAt(i)) return false; return true; };
+  const indexOf0 = (b, from) => { for (let i = from; i < b.length; i++) if (b[i] === 0) return i; return -1; };
+  const concat = (parts) => { let n = 0; for (const p of parts) n += p.length; const o = new Uint8Array(n); let k = 0; for (const p of parts) { o.set(p, k); k += p.length; } return o; };
+  const equal = (a, b) => { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
+
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(parts) { let c = 0xFFFFFFFF; for (const b of parts) for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+
+  async function through(data, stream) {
+    const s = new Blob([data]).stream().pipeThrough(stream);
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+  const inflate = (d) => through(d, new DecompressionStream('deflate'));
+  const deflate = (d) => through(d, new CompressionStream('deflate'));
+  const gunzip = (d) => through(d, new DecompressionStream('gzip'));
+
+  // ─────────── 글 꺼내기 ───────────
+  const utf8 = new TextDecoder('utf-8', { fatal: true });
+  const latin = new TextDecoder('latin1');
+  function decodeText(b) { try { return utf8.decode(b); } catch (e) { return latin.decode(b); } }
+  function clip(s) { const t = String(s).trim(); return t.length <= TEXT_MAX ? t : t.slice(0, TEXT_MAX) + ` …(${t.length - TEXT_MAX}자 더)`; }
+  const printable = (s) => { let n = 0; for (const c of s) { const v = c.codePointAt(0); if ((v >= 32 && v !== 127 && v !== 0xFFFD) || c === '\n') n++; } return n; };
+  const utf16Score = (s) => { let n = 0; for (const c of s) { const v = c.charCodeAt(0); if (v >= 0x20 && v <= 0x7E) n += 3; else if (v >= 0x20 && v !== 0xFFFD && (v & 0xFF) !== 0) n += 1; } return n; };
+
+  function readableText(d) {
+    const parts = [];
+    let skipFrom = -1, skipTo = -1;
+    for (let u = 0; u + 8 <= d.length; u++) {
+      if (!startsWith(d, u, 'UNICODE\u0000')) continue;
+      const s = u + 8; let e = s;
+      while (e + 1 < d.length && !(d[e] === 0 && d[e + 1] === 0)) e += 2;
+      const seg = d.subarray(s, e);
+      const le = new TextDecoder('utf-16le').decode(seg), be = new TextDecoder('utf-16be').decode(seg);
+      const pick = utf16Score(le) > utf16Score(be) || (utf16Score(le) === utf16Score(be) && !startsWith(d, 0, 'MM')) ? le : be;
+      if (pick.trim()) { parts.push(pick); skipFrom = u; skipTo = e; }
+      break;
+    }
+    let run = [];
+    const flush = () => {
+      if (run.length >= 6) { const t = latinSafe(new Uint8Array(run)).trim(); if (t.length >= 5 && printable(t) * 10 >= t.length * 9) parts.push(t); }
+      run = [];
+    };
+    for (let i = 0; i < d.length; i++) {
+      if (i === skipFrom) { flush(); i = skipTo - 1; continue; }
+      const v = d[i];
+      if ((v >= 0x20 && v !== 0x7F) || v === 0x0A || v === 0x09) run.push(v); else flush();
+    }
+    flush();
+    return parts.join('\n').slice(0, TEXT_MAX * 2);
+  }
+  function latinSafe(b) { return new TextDecoder('utf-8').decode(b); }
+
+  function xmlText(b) {
+    const s = decodeText(b);
+    const attrs = [...s.matchAll(/\s([A-Za-z_][\w.\-]*:[\w.\-]+)="([^"]{1,2000})"/g)].filter(m => !m[1].startsWith('xmlns')).map(m => `${m[1]} = ${m[2]}`).join('\n');
+    const body = s.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    return [attrs, body].filter(x => x.trim()).join('\n');
+  }
+
+  const F = (where, text, extra) => Object.assign({ where, text: clip(text), hidden: false, kind: '', flags: [] }, extra || {});
+
+  // ─────────── EXIF ───────────
+  function exifOrientation(t) {
+    if (t.length < 8) return 0;
+    const le = startsWith(t, 0, 'II'), beo = startsWith(t, 0, 'MM');
+    if (!le && !beo) return 0;
+    const u16 = (p) => p + 2 > t.length ? -1 : le ? (t[p] | (t[p + 1] << 8)) : be16(t, p);
+    const u32 = (p) => p + 4 > t.length ? -1 : le ? le32(t, p) : be32(t, p);
+    if (u16(2) !== 42) return 0;
+    const ifd = u32(4);
+    if (ifd < 8 || ifd + 2 > t.length) return 0;
+    const count = u16(ifd);
+    for (let k = 0; k < count; k++) {
+      const e = ifd + 2 + k * 12;
+      if (e + 12 > t.length) break;
+      if (u16(e) === 0x0112 && u16(e + 2) === 3) { const v = u16(e + 8); return v >= 1 && v <= 8 ? v : 0; }
+    }
+    return 0;
+  }
+
+  /** 돌림 방향 한 칸만 든 TIFF (이 앱이 남기는 것). 다시 검사할 때 정보로 치지 않아요 */
+  function minimalTiff(o) { return new Uint8Array([77, 77, 0, 42, 0, 0, 0, 8, 0, 1, 1, 18, 0, 3, 0, 0, 0, 1, 0, o, 0, 0, 0, 0, 0, 0]); }
+  function onlyOrientation(t) {
+    if (t.length !== 26) return false;
+    const want = minimalTiff(t[19]);
+    return t[19] >= 1 && t[19] <= 8 && equal(t, want);
+  }
+
+  function exifFound(t) {
+    const flags = new Set(['EXIF']);
+    const little = startsWith(t, 0, 'II'), valid = little || startsWith(t, 0, 'MM');
+    const s16 = (i) => little ? (t[i] | (t[i + 1] << 8)) : be16(t, i);
+    const w32 = (i) => little ? le32(t, i) : be32(t, i);
+    const seen = new Set();
+    const dir = (i, depth) => {
+      if (depth > 3 || seen.size >= 12 || seen.has(i) || i < 8 || i > t.length - 2) { flags.add('?'); return; }
+      seen.add(i);
+      const n = s16(i);
+      if (n > 2048 || i + 6 + 12 * n > t.length) { flags.add('?'); return; }
+      for (let r = 0; r < n; r++) {
+        const at = i + 2 + r * 12;
+        switch (s16(at)) {
+          case 0x8825: { const loc = w32(at + 8); if (loc >= 8 && loc <= t.length - 2 && s16(loc) > 0) flags.add('GPS'); else flags.add('?'); break; }
+          case 0x013B: case 0x9C9D: flags.add('artist'); break;
+          case 0x0131: flags.add('Software'); break;
+          case 0x9286: case 0x9C9C: flags.add('Comment'); break;
+          case 0x0201: case 0x0202: flags.add('thumb'); break;
+          case 0x02BC: flags.add('XMP'); break;
+          case 0x83BB: flags.add('IPTC'); break;
+          case 0x8769: dir(w32(at + 8), depth + 1); break;
+        }
+      }
+      const next = w32(i + 2 + 12 * n);
+      if (next) dir(next, depth + 1);
+    };
+    if (t.length >= 8 && valid && s16(2) === 42) dir(w32(4), 0); else flags.add('?');
+    const preview = readableText(t.subarray(0, Math.min(t.length, PREVIEW)));
+    if (t.length > PREVIEW) flags.add('?');
+    return F('EXIF (사진 정보)', preview || `${t.length}바이트`, { flags: [...flags] });
+  }
+
+  // ─────────── ICC (색 프로필) ───────────
+  function profileText(v4, desc) {
+    const value = desc ? 'ICC' : '-';
+    if (v4) {
+      const text = new Uint8Array(value.length * 2);
+      for (let i = 0; i < value.length; i++) text[i * 2 + 1] = value.charCodeAt(i);
+      const body = new Uint8Array(28 + text.length);
+      body.set(bytesOf('mluc')); put32(body, 8, 1); put32(body, 12, 12); body.set(bytesOf('enUS'), 16);
+      put32(body, 20, text.length); put32(body, 24, 28); body.set(text, 28);
+      return body;
+    }
+    const text = bytesOf(value);
+    const body = new Uint8Array((desc ? 90 : 8) + text.length + 1);
+    body.set(bytesOf(desc ? 'desc' : 'text'));
+    if (desc) put32(body, 8, text.length + 1);
+    body.set(text, desc ? 12 : 8);
+    return body;
+  }
+
+  /** 색 변환에 쓰는 행렬과 곡선만 남기고, 이름 · 설명 · 기기 정보는 표준값으로 다시 만들어요 */
+  function profile(b, found) {
+    if (b.length < 132 || b.length > ICC_LIMIT || be32(b, 0) !== b.length || ascii(b, 36, 4) !== 'acsp') fail(ICC_ERROR);
+    const version = b[8], space = ascii(b, 16, 4);
+    if ((version !== 2 && version !== 4) || (space !== 'RGB ' && space !== 'GRAY') || ascii(b, 20, 4) !== 'XYZ ' ||
+        !['mntr', 'scnr', 'spac'].includes(ascii(b, 12, 4))) fail(ICC_ERROR);
+    const count = be32(b, 128);
+    if (count < 1 || count > 512 || 132 + count * 12 > b.length) fail(ICC_ERROR);
+    const tags = new Map([['desc', profileText(version === 4, true)], ['cprt', profileText(version === 4, false)]]);
+    const seen = new Set();
+    for (let i = 0; i < count; i++) {
+      const k = 132 + i * 12, key = ascii(b, k, 4), off = be32(b, k + 4), n = be32(b, k + 8);
+      if (seen.has(key) || off < 132 + count * 12 || off > b.length || n < 8 || n > b.length - off) fail(ICC_ERROR);
+      seen.add(key);
+      const type = ascii(b, off, 4);
+      let length;
+      if (['rXYZ', 'gXYZ', 'bXYZ', 'wtpt', 'bkpt', 'lumi'].includes(key)) length = type === 'XYZ ' ? 20 : -1;
+      else if (key === 'chad') length = type === 'sf32' ? 44 : -1;
+      else if (key === 'chrm') length = type === 'chrm' && n >= 12 && be16(b, off + 8) === 3 ? 36 : -1;
+      else if (key === 'cicp') length = type === 'cicp' ? 12 : -1;
+      else if (['rTRC', 'gTRC', 'bTRC', 'kTRC'].includes(key)) {
+        if (n < 12) fail(ICC_ERROR);
+        if (type === 'curv') { const v = be32(b, off + 8); if (v > 65536) fail(ICC_ERROR); length = 12 + 2 * v; }
+        else if (type === 'para') { const fn = be16(b, off + 8); if (fn > 4) fail(ICC_ERROR); length = 12 + 4 * [1, 3, 4, 5, 7][fn]; }
+        else length = -1;
+      } else {
+        if (['A2B', 'B2A', 'D2B', 'B2D'].includes(key.slice(0, 3)) || key === 'vcgt' || key === 'MHC2') fail(ICC_ERROR);
+        continue;
+      }
+      if (length < 0 || length > n) fail(ICC_ERROR);
+      const tag = b.slice(off, off + length);
+      put32(tag, 4, 0);
+      if (type === 'para') { tag[10] = 0; tag[11] = 0; }
+      tags.set(key, tag);
+    }
+    const required = space === 'GRAY' ? ['wtpt', 'kTRC'] : ['wtpt', 'rXYZ', 'gXYZ', 'bXYZ', 'rTRC', 'gTRC', 'bTRC'];
+    if (!required.every(k => tags.has(k))) fail(ICC_ERROR);
+    let next = 132 + 12 * tags.size, total = next;
+    for (const v of tags.values()) total += Math.ceil(v.length / 4) * 4;
+    const out = new Uint8Array(total);
+    put32(out, 0, total);
+    out.set(b.subarray(8, 24), 8);
+    out.set([7, 0xD0, 0, 1, 0, 1], 24);
+    out.set(b.subarray(36, 40), 36);
+    out.set(b.subarray(64, 80), 64);
+    put32(out, 128, tags.size);
+    let row = 132;
+    for (const [key, value] of tags) {
+      out.set(bytesOf(key), row); put32(out, row + 4, next); put32(out, row + 8, value.length);
+      out.set(value, next); next += Math.ceil(value.length / 4) * 4; row += 12;
+    }
+    if (!equal(b, out)) found.push(F('ICC 프로필 정리', '색 변환값은 유지하고 설명·기기 필드 등을 표준값으로 바꿨어요.'));
+    return out;
+  }
+
+  // ─────────── PNG ───────────
+  const PNG_SIG = [137, 80, 78, 71, 13, 10, 26, 10];
+  const KEEP_COLOR = new Map([['gAMA', 4], ['cHRM', 32], ['sRGB', 1], ['cICP', 4], ['mDCv', 24], ['cLLi', 8], ['mDCV', 24], ['cLLI', 8]]);
+  const QUIET = new Set(['PLTE', 'tRNS', 'iCCP']);
+
+  function parsePng(b) {
+    for (let i = 0; i < 8; i++) if (b[i] !== PNG_SIG[i]) fail('PNG 파일이 아니에요');
+    let p = 8, ihdr = null, idatSize = 0, ended = false, count = 0;
+    const chunks = [], idat = [], unique = new Set();
+    while (p <= b.length - 12) {
+      if (++count > 65536) fail('PNG 조각이 너무 많아요');
+      const n = be32(b, p);
+      if (n > b.length - p - 12) fail('PNG 조각이 잘려 있어요');
+      const type = ascii(b, p + 4, 4);
+      if (p === 8 && type !== 'IHDR') fail('PNG 머리가 없어요');
+      const start = p + 8;
+      if (crc32([b.subarray(p + 4, start + n)]) !== be32(b, start + n)) fail('PNG가 손상됐어요. 원본을 다시 받아 주세요.');
+      p += 12 + n;
+      const data = b.subarray(start, start + n);
+      if (type === 'IHDR') { if (ihdr || n !== 13) fail('잘못된 PNG 머리예요'); ihdr = data; }
+      else if (type === 'IDAT') { idat.push(data); idatSize += n; }
+      else if (type === 'IEND') { if (n !== 0) fail('PNG 끝 표시가 잘못됐어요'); ended = true; }
+      else if (type === 'acTL' || type === 'fcTL' || type === 'fdAT') fail('움직이는 PNG의 모든 장면은 검사할 수 없어요. 정지 이미지를 골라 주세요.');
+      else {
+        const c0 = type.charCodeAt(0);
+        if (type !== 'PLTE' && c0 >= 65 && c0 <= 90) fail('지원하지 않는 PNG 구조예요');
+        if (chunks.length >= 256) fail('PNG 정보 항목이 너무 많아요');
+        if ((KEEP_COLOR.has(type) || ['PLTE', 'tRNS', 'iCCP', 'eXIf'].includes(type))) { if (unique.has(type)) fail('PNG 색 또는 방향 정보가 중복됐어요'); unique.add(type); }
+        if (KEEP_COLOR.has(type) && KEEP_COLOR.get(type) !== n) fail('PNG 색 정보 길이가 잘못됐어요');
+        if ((type === 'PLTE' || type === 'tRNS') && (n > 768 || idat.length)) fail('PNG 팔레트나 투명도 정보가 잘못됐어요');
+        if ((type === 'iCCP' || type === 'eXIf') && n > ICC_LIMIT) fail('색 또는 방향 정보가 너무 커요');
+        chunks.push({ type, data, size: n });
+      }
+      if (ended) break;
+    }
+    if (!ended) fail('PNG 끝 표시가 없어요. 원본을 다시 받아 주세요.');
+    if (!ihdr) fail('PNG 머리(IHDR)가 없어요');
+    const w = be32(ihdr, 0), h = be32(ihdr, 4), depth = ihdr[8], color = ihdr[9], interlace = ihdr[12];
+    if (w <= 0 || h <= 0 || w > 60000 || h > 60000) fail(`그림 크기가 이상해요 (${w}×${h})`);
+    const ok = color === 0 ? [1, 2, 4, 8, 16].includes(depth) : color === 3 ? [1, 2, 4, 8].includes(depth) : [2, 4, 6].includes(color) ? depth === 8 || depth === 16 : false;
+    if (!ok) fail(`모르는 PNG 색 형식이에요 (색 ${color} · 깊이 ${depth})`);
+    if (ihdr[10] !== 0 || ihdr[11] !== 0 || interlace > 1) fail('모르는 PNG 압축 방식이에요');
+    if (!idatSize) fail('PNG에 그림 데이터가 없어요');
+    if (w * h > 40000000) fail('PNG는 4천만 픽셀까지 처리할 수 있어요');
+    const chunk = (t) => chunks.find(c => c.type === t);
+    const palette = chunk('PLTE')?.data, trans = chunk('tRNS')?.data;
+    if (color === 3 && (!palette || !palette.length || palette.length % 3 || palette.length / 3 > (1 << depth))) fail('잘못된 PNG 팔레트예요');
+    if (trans) {
+      const valid = color === 0 ? trans.length === 2 : color === 2 ? trans.length === 6 : color === 3 ? trans.length >= 1 && trans.length <= palette.length / 3 : false;
+      if (!valid) fail('잘못된 PNG 투명도 정보예요');
+    }
+    const channels = [1, 0, 3, 1, 2, 0, 4][color];
+    const bits = channels * depth;
+    return {
+      w, h, depth, color, interlace, chunks, chunk, palette, trans, channels,
+      bpp: Math.max(1, bits >> 3), rowBytes: (pw) => Math.ceil(pw * bits / 8),
+      hasAlpha: color === 4 || color === 6, hasRgb: color === 2 || color === 6,
+      idat: concat(idat), trailing: b.length - p,
+    };
+  }
+
+  function passes(w, h, interlace) {
+    if (!interlace) return [[0, 0, 1, 1, w, h]];
+    const xs = [0, 4, 0, 2, 0, 1, 0], ys = [0, 0, 4, 0, 2, 0, 1], dx = [8, 8, 4, 4, 2, 2, 1], dy = [8, 8, 8, 4, 4, 2, 2];
+    return xs.map((_, i) => [xs[i], ys[i], dx[i], dy[i], w > xs[i] ? Math.ceil((w - xs[i]) / dx[i]) : 0, h > ys[i] ? Math.ceil((h - ys[i]) / dy[i]) : 0]);
+  }
+
+  /** 줄 배치: [pass, 줄 번호, 데이터 시작, 앞 줄 시작(-1)] */
+  function layout(png) {
+    const rows = []; let o = 0;
+    for (const pass of passes(png.w, png.h, png.interlace)) {
+      const [, , , , pw, ph] = pass;
+      if (!pw || !ph) continue;
+      const n = png.rowBytes(pw); let prev = -1;
+      for (let r = 0; r < ph; r++) { rows.push([pass, r, o + 1, prev, n]); prev = o + 1; o += 1 + n; }
+    }
+    return { rows, size: o };
+  }
+
+  function paeth(a, b, c) { const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); return pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+
+  /** IDAT 을 풀고 줄 거르기를 되돌려요. 거르기 바이트는 0 으로 바꿔 둬요 */
+  async function decodeRaw(png) {
+    let raw;
+    try { raw = await inflate(png.idat); } catch (e) { fail('그림 데이터가 망가져 있어요'); }
+    const lay = layout(png);
+    if (raw.length !== lay.size) fail('PNG 그림 데이터의 길이가 맞지 않아요');
+    const bpp = png.bpp;
+    for (const [, , s, ps, n] of lay.rows) {
+      const ft = raw[s - 1];
+      switch (ft) {
+        case 0: break;
+        case 1: for (let i = bpp; i < n; i++) raw[s + i] += raw[s + i - bpp]; break;
+        case 2: if (ps >= 0) for (let i = 0; i < n; i++) raw[s + i] += raw[ps + i]; break;
+        case 3: for (let i = 0; i < n; i++) raw[s + i] += ((i >= bpp ? raw[s + i - bpp] : 0) + (ps >= 0 ? raw[ps + i] : 0)) >> 1; break;
+        case 4: for (let i = 0; i < n; i++) raw[s + i] += paeth(i >= bpp ? raw[s + i - bpp] : 0, ps >= 0 ? raw[ps + i] : 0, i >= bpp && ps >= 0 ? raw[ps + i - bpp] : 0); break;
+        default: fail(`그림 데이터가 망가져 있어요 (줄 방식 ${ft})`);
+      }
+      raw[s - 1] = 0;
+    }
+    return { raw, lay };
+  }
+
+  /** 줄마다 가장 잘 줄어드는 거르기를 골라 다시 압축해요 */
+  async function encodeRaw(raw, lay, bpp) {
+    const out = new Uint8Array(raw.length);
+    const cand = [];
+    for (const [, , s, ps, n] of lay.rows) {
+      for (let f = 0; f < 5; f++) if (!cand[f] || cand[f].length < n) cand[f] = new Uint8Array(n);
+      let best = 0, bestScore = Infinity;
+      for (let f = 0; f < 5; f++) {
+        const o = cand[f]; let sc = 0;
+        for (let i = 0; i < n; i++) {
+          const x = raw[s + i], a = i >= bpp ? raw[s + i - bpp] : 0, u = ps >= 0 ? raw[ps + i] : 0;
+          const v = f === 0 ? x : f === 1 ? x - a : f === 2 ? x - u : f === 3 ? x - ((a + u) >> 1) : x - paeth(a, u, i >= bpp && ps >= 0 ? raw[ps + i - bpp] : 0);
+          const bv = v & 255; o[i] = bv; sc += bv < 128 ? bv : 256 - bv;
+          if (sc >= bestScore) break;
+        }
+        if (sc < bestScore) { bestScore = sc; best = f; }
+      }
+      out[s - 1] = best; out.set(cand[best].subarray(0, n), s);
+    }
+    return deflate(out);
+  }
+
+  function chunkBytes(type, data) {
+    const t = bytesOf(type), o = new Uint8Array(12 + data.length);
+    put32(o, 0, data.length); o.set(t, 4); o.set(data, 8); put32(o, 8 + data.length, crc32([t, data]));
+    return o;
+  }
+  function idatChunks(idat) { const out = []; for (let p = 0; p < idat.length; p += 65536) out.push(chunkBytes('IDAT', idat.subarray(p, Math.min(idat.length, p + 65536)))); if (!idat.length) out.push(chunkBytes('IDAT', idat)); return out; }
+
+  const KEY_LABEL = { Description: 'Description · 프롬프트', Comment: 'Comment · 프롬프트 · 시드 · 설정', Software: 'Software · 만든 프로그램', Source: 'Source · 모델', Title: 'Title · 제목', 'Generation time': 'Generation time · 만드는 데 걸린 시간', parameters: 'parameters · 프롬프트 · 설정 (WebUI)', prompt: 'prompt · 설정 (ComfyUI)', workflow: 'workflow · 작업 흐름 (ComfyUI)', 'XML:com.adobe.xmp': 'XMP (사진 정보)', '': '글 정보' };
+  const keyLabel = (k) => Object.prototype.hasOwnProperty.call(KEY_LABEL, k) ? KEY_LABEL[k] : `글 정보 · ${k.slice(0, 79)}`;
+
+  async function inflateSome(d) { try { return await inflate(d); } catch (e) { return null; } }
+
+  async function pngTextFound(png) {
+    const found = [];
+    for (const c of png.chunks) {
+      const d = c.data;
+      if (c.type === 'tEXt' || c.type === 'zTXt' || c.type === 'iTXt') {
+        const z = indexOf0(d, 0), key = z < 0 ? '' : latin.decode(d.subarray(0, z));
+        let text = '';
+        if (c.type === 'tEXt') text = decodeText(d.subarray(z < 0 ? 0 : z + 1));
+        else if (c.type === 'zTXt') { const raw = z >= 0 ? await inflateSome(d.subarray(z + 2)) : null; text = raw ? decodeText(raw) : `(압축된 글 ${d.length}바이트)`; }
+        else {
+          const zl = z >= 0 ? indexOf0(d, z + 3) : -1, zt = zl >= 0 ? indexOf0(d, zl + 1) : -1;
+          if (zt < 0) text = `${d.length}바이트`;
+          else if (d[z + 1]) { const raw = await inflateSome(d.subarray(zt + 1)); text = raw ? new TextDecoder().decode(raw) : '(압축된 글)'; }
+          else text = new TextDecoder().decode(d.subarray(zt + 1));
+        }
+        found.push(F(keyLabel(key), text, { kind: c.type }));
+      } else if (c.type === 'eXIf') { if (!onlyOrientation(d)) found.push(exifFound(d)); }
+      else if (c.type === 'tIME') found.push(F('고친 시각 (tIME)', d.length >= 7 ? `${be16(d, 0)}-${d[2]}-${d[3]} ${d[4]}:${d[5]}:${d[6]}` : `${d.length}바이트`));
+      else if (c.type === 'caBX') found.push(F('C2PA 출처 서명 (caBX)', `${c.size}바이트`));
+      else if (!KEEP_COLOR.has(c.type) && !QUIET.has(c.type)) found.push(F(`그 밖의 조각 (${c.type})`, readableText(d.subarray(0, PREVIEW)) || `${c.size}바이트`));
+    }
+    if (png.trailing > 0) found.push(F('파일 끝에 덧붙은 데이터', `${png.trailing}바이트`));
+    return found;
+  }
+
+  async function parseProfileChunk(data, found) {
+    const z = indexOf0(data, 0);
+    if (z < 1 || z > 79 || z + 2 >= data.length || data[z + 1] !== 0) fail(ICC_ERROR);
+    let icc;
+    try { icc = await inflate(data.subarray(z + 2)); } catch (e) { fail(ICC_ERROR); }
+    if (icc.length > ICC_LIMIT) fail(ICC_ERROR);
+    if (ascii(data, 0, z) !== 'ICC') found.push(F('ICC 프로필 이름·추가 정보', ascii(data, 0, z)));
+    return profile(icc, found);
+  }
+  async function pngProfileData(icc) { return concat([new Uint8Array([73, 67, 67, 0, 0]), await deflate(icc)]); }
+
+  // ─────────── 숨은 정보 (stealth pnginfo) ───────────
+  const ALPHA_MAGICS = ['stealth_pnginfo', 'stealth_pngcomp'];
+  const RGB_MAGICS = ['stealth_rgbinfo', 'stealth_rgbcomp'];
+  const setBit = (pl, i) => { pl[i >>> 3] |= 0x80 >>> (i & 7); };
+
+  async function readStealth(plane, capBits, magics, where) {
+    if (capBits < 152) return null;
+    const magic = ascii(plane, 0, 15);
+    if (!magics.includes(magic)) return null;
+    const bits = be32(plane, 15);
+    const broken = bits > capBits - 152 || bits % 8 !== 0;
+    if (broken) return F(`${where} (${magic} · 길이 정보 손상)`, '(길이 정보가 망가진 숨은 정보)', { hidden: true, extent: Infinity });
+    const want = bits / 8, have = Math.min(want, Math.floor((capBits - 152) / 8), plane.length - 19);
+    const data = plane.subarray(19, 19 + Math.max(0, have));
+    let text;
+    try { text = decodeText(magic.endsWith('comp') ? await gunzip(data) : data.subarray(0, PREVIEW)); } catch (e) { text = `(풀 수 없는 데이터 ${data.length}바이트)`; }
+    // 페이로드 뒤의 복구용(FEC) 데이터: NovelAI nai_meta.py 처럼 길이는 비트, 0xFFFFFFFF 는 "없음"
+    let end = 152 + bits;
+    if (magic === 'stealth_pngcomp' && end + 32 <= capBits) {
+      const fec = be32(plane, end / 8);
+      end += 32;
+      if (fec !== 0xFFFFFFFF) end = end + fec <= capBits ? end + fec : Infinity;
+    }
+    return F(`${where} (${magic})`, text || `${data.length}바이트`, { hidden: true, extent: end });
+  }
+
+  /** 맨 끝 자리를 세로줄 먼저(stealth pnginfo 가 읽는 차례)로 모아요 */
+  function pngPlanes(png, raw, lay, lane) {
+    const H = png.h, wh = png.w * png.h;
+    const aCap = png.hasAlpha || png.trans ? Math.min(wh, STEALTH_MAX_BITS) : 0;
+    const cCap = png.hasRgb || png.color === 3 ? Math.min(wh * 3, STEALTH_MAX_BITS) : 0;
+    const ap = new Uint8Array(Math.ceil(aCap / 8)), cp = new Uint8Array(Math.ceil(cCap / 8));
+    const ch = png.channels, sb = Math.max(1, png.depth >> 3), depth = png.depth, mask = (1 << depth) - 1;
+    const pal = png.palette, tr = png.trans;
+    const trv = tr && png.color !== 3 ? [0, 1, 2].map(k => k * 2 + 1 < tr.length ? be16(tr, k * 2) : -1) : null;
+    for (const [pass, r, s] of lay.rows) {
+      const [x0, y0, dx, dy, pw] = pass, y = y0 + r * dy;
+      for (let c = 0; c < pw; c++) {
+        const idx = (x0 + c * dx) * H + y;
+        if (idx >= aCap && idx * 3 >= cCap) continue;
+        const base = s + c * ch * sb;
+        let a = 255, src = raw, at = base + lane;
+        if (png.color === 3 || (png.color === 0 && depth < 8)) {
+          const bit = c * depth, v = (raw[s + (bit >> 3)] >> (8 - depth - (bit & 7))) & mask;
+          if (png.color === 3) { src = pal; at = v * 3; if (at + 2 >= pal.length) fail('팔레트에 없는 색이에요'); if (tr && v < tr.length) a = tr[v]; }
+          else if (trv && v === trv[0]) a = 0;
+        } else if (png.hasAlpha) a = raw[base + (ch - 1) * sb + lane];
+        else if (trv) {
+          let m = true;
+          for (let k = 0; k < ch; k++) { const v = sb === 2 ? be16(raw, base + k * 2) : raw[base + k]; if (v !== trv[k]) m = false; }
+          if (m) a = 0;
+        }
+        if (idx < aCap && (a & 1)) setBit(ap, idx);
+        const bi = idx * 3;
+        if (bi + 2 < cCap) for (let k = 0; k < 3; k++) if (src[at + k * sb] & 1) setBit(cp, bi + k);
+      }
+    }
+    return { ap, cp, aCap, cCap };
+  }
+
+  async function pngStealth(png, raw, lay) {
+    const found = [], alpha = [0, 0], rgb = [0, 0];
+    for (let lane = 0; lane < (png.depth === 16 ? 2 : 1); lane++) {
+      const pl = pngPlanes(png, raw, lay, lane), sfx = lane ? ' · 하위 바이트' : '';
+      const a = await readStealth(pl.ap, pl.aCap, ALPHA_MAGICS, '숨은 정보 · 투명도' + sfx);
+      const c = await readStealth(pl.cp, pl.cCap, RGB_MAGICS, '숨은 정보 · 색' + sfx);
+      // 투명도에서 찾으면 그 채널 전체의 마지막 비트를 고르게 해요 (FEC 같은 꼬리 데이터까지)
+      if (a) { found.push(a); alpha[lane] = Infinity; }
+      if (c) { found.push(c); rgb[lane] = c.extent; }
+    }
+    return { found, alpha, rgb };
+  }
+
+  /** 투명도 맨 끝 자리 고르기: 0 · 1 → 0, 그 밖 → 홀수 (최대 1 차이). 완전 투명 · 불투명은 그대로 */
+  const evenAlpha = (a) => a <= 1 ? 0 : a | 1;
+
+  async function cleanPng(b, opt) {
+    const png = parsePng(b);
+    const found = await pngTextFound(png);
+    const iccChunk = png.chunk('iCCP');
+    const icc = iccChunk ? await parseProfileChunk(iccChunk.data, found) : null;
+    if (icc && (png.color === 0 || png.color === 4) !== (ascii(icc, 16, 4) === 'GRAY')) fail(ICC_ERROR);
+    const ex = png.chunk('eXIf'), orient = ex ? exifOrientation(ex.data) : 0;
+    const { raw, lay } = await decodeRaw(png);
+    const st = await pngStealth(png, raw, lay);
+    found.push(...st.found);
+    const alpha = st.alpha.some(x => x > 0), rgb = st.rgb.some(x => x > 0);
+    if (rgb && !opt.allowRgb) fail('RGB에 숨은 정보가 있어요. "원본 색값 고정"이 켜져 있어 저장하지 않았어요.');
+    if ((alpha || rgb) && (png.color === 3 || png.trans)) fail('팔레트 · 투명색 지정 PNG의 숨은 정보는 웹판에서 지울 수 없어요. 앱을 써 주세요.');
+    const notes = [];
+    let idat = png.idat;
+    if (alpha || rgb) {
+      const ch = png.channels, sb = png.depth >> 3, H = png.h;
+      for (const [pass, r, s] of lay.rows) {
+        const [x0, y0, dx, dy, pw] = pass;
+        for (let c = 0; c < pw; c++) {
+          const idx = (x0 + c * dx) * H + y0 + r * dy, base = s + c * ch * sb;
+          for (let lane = 0; lane < sb; lane++) {
+            if (idx < st.alpha[lane]) { const k = base + (ch - 1) * sb + lane; raw[k] = evenAlpha(raw[k]); }
+            for (let j = 0; j < 3; j++) if (idx * 3 + j < st.rgb[lane]) raw[base + j * sb + lane] &= 254;
+          }
+        }
+      }
+      idat = await encodeRaw(raw, lay, png.bpp);
+      if (alpha) notes.push('투명도 채널은 그대로 두고 마지막 비트만 정리했어요. 완전 투명·불투명은 그대로이고 중간값은 최대 1/255 달라져요.');
+      if (rgb) notes.push('RGB에서 숨은 정보 범위의 마지막 비트만 정리했어요.');
+    }
+    if (icc) notes.push(PROFILE_NOTE);
+    const parts = [new Uint8Array(PNG_SIG)];
+    const ihdr = new Uint8Array(13); put32(ihdr, 0, png.w); put32(ihdr, 4, png.h); ihdr[8] = png.depth; ihdr[9] = png.color; ihdr[12] = png.interlace;
+    parts.push(chunkBytes('IHDR', ihdr));
+    for (const c of png.chunks) if (KEEP_COLOR.has(c.type)) parts.push(chunkBytes(c.type, c.data));
+    if (icc) parts.push(chunkBytes('iCCP', await pngProfileData(icc)));
+    if (orient >= 2) { parts.push(chunkBytes('eXIf', minimalTiff(orient))); notes.push('사진 방향 한 칸만 남겼어요 (그 밖의 EXIF는 모두 삭제).'); }
+    if (png.palette) parts.push(chunkBytes('PLTE', png.palette));
+    if (png.trans) parts.push(chunkBytes('tRNS', png.trans));
+    parts.push(...idatChunks(idat), chunkBytes('IEND', new Uint8Array(0)));
+    const bytes = concat(parts);
+    // 다시 풀어서 원래 픽셀(정리한 비트만 다른)과 한 바이트씩 같은지 봐요
+    const check = parsePng(bytes);
+    if (check.w !== png.w || check.h !== png.h || check.depth !== png.depth || check.color !== png.color) fail(PIXEL_ERROR);
+    if (alpha || rgb) { const again = await decodeRaw(check); if (!equal(again.raw, raw)) fail(PIXEL_ERROR); }
+    else if (!equal(check.idat, png.idat)) fail(PIXEL_ERROR);
+    return { format: 'PNG', bytes, ext: 'png', mime: 'image/png', found, notes };
+  }
+
+  async function inspectPng(b) {
+    const png = parsePng(b);
+    const found = await pngTextFound(png);
+    const iccChunk = png.chunk('iCCP');
+    if (iccChunk) await parseProfileChunk(iccChunk.data, found);
+    const { raw, lay } = await decodeRaw(png);
+    found.push(...(await pngStealth(png, raw, lay)).found);
+    return found;
+  }
+
+  // ─────────── 점(RGBA)으로 받은 그림 — WebP ───────────
+  async function rgbaStealth(w, h, px) {
+    const wh = w * h, aCap = Math.min(wh, STEALTH_MAX_BITS), cCap = Math.min(wh * 3, STEALTH_MAX_BITS);
+    const ap = new Uint8Array(Math.ceil(aCap / 8)), cp = new Uint8Array(Math.ceil(cCap / 8));
+    const cols = Math.min(w, Math.ceil(Math.max(aCap, cCap / 3) / h) + 1);
+    for (let x = 0; x < cols; x++) for (let y = 0; y < h; y++) {
+      const idx = x * h + y, o = (y * w + x) * 4;
+      if (idx < aCap && (px[o + 3] & 1)) setBit(ap, idx);
+      const bi = idx * 3;
+      if (bi + 2 < cCap) { if (px[o] & 1) setBit(cp, bi); if (px[o + 1] & 1) setBit(cp, bi + 1); if (px[o + 2] & 1) setBit(cp, bi + 2); }
+    }
+    return [await readStealth(ap, aCap, ALPHA_MAGICS, '숨은 정보 · 투명도 채널'), await readStealth(cp, cCap, RGB_MAGICS, '숨은 정보 · 색 맨 끝 자리')];
+  }
+
+  async function pngFromRgba(w, h, px, alphaAll, rgbEnd, icc, orient) {
+    const n = w * 4, raw = new Uint8Array(h * (n + 1)), rows = [];
+    for (let y = 0; y < h; y++) {
+      const s = y * (n + 1) + 1;
+      raw.set(px.subarray(y * n, y * n + n), s);
+      for (let x = 0; x < w; x++) {
+        const idx = x * h + y, o = s + x * 4;
+        for (let j = 0; j < 3; j++) if (idx * 3 + j < rgbEnd) raw[o + j] &= 254;
+        if (alphaAll) raw[o + 3] = evenAlpha(raw[o + 3]);
+      }
+      rows.push([null, y, s, y ? s - n - 1 : -1, n]);
+    }
+    const idat = await encodeRaw(raw, { rows, size: raw.length }, 4);
+    const ihdr = new Uint8Array(13); put32(ihdr, 0, w); put32(ihdr, 4, h); ihdr[8] = 8; ihdr[9] = 6;
+    const parts = [new Uint8Array(PNG_SIG), chunkBytes('IHDR', ihdr)];
+    parts.push(icc ? chunkBytes('iCCP', await pngProfileData(icc)) : chunkBytes('sRGB', new Uint8Array([0])));
+    if (orient >= 2) parts.push(chunkBytes('eXIf', minimalTiff(orient)));
+    parts.push(...idatChunks(idat), chunkBytes('IEND', new Uint8Array(0)));
+    const bytes = concat(parts);
+    const back = await decodeRaw(parsePng(bytes));
+    if (!equal(back.raw, raw)) fail(PIXEL_ERROR);
+    return bytes;
+  }
+
+  // ─────────── JPEG ───────────
+  function jpegSegments(b) {
+    if (!(b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF)) fail('JPG 파일이 아니에요');
+    const found = [], coded = [], keep = [];
+    const profileParts = new Map();
+    let i = 2, orientation = 1, profileCount = 0, components = 0, insertAt = -1, sawSof = false, sawSos = false, ended = false, segments = 0;
+    const n = b.length;
+    const out = [new Uint8Array([0xFF, 0xD8])];
+    while (i < n) {
+      if (++segments > 65536 || found.length > 256) fail('JPG 정보 항목이 너무 많아요');
+      if (b[i] !== 0xFF) fail('잘못된 JPG 표시예요');
+      while (i < n && b[i] === 0xFF) i++;
+      if (i >= n) break;
+      const m = b[i++];
+      if (m === 0xD9) { out.push(new Uint8Array([0xFF, 0xD9])); ended = true; break; }
+      if (m === 0x01 || (m >= 0xD0 && m <= 0xD7) || m === 0x00) { if (m) out.push(new Uint8Array([0xFF, m])); continue; }
+      if (i + 2 > n) break;
+      const len = be16(b, i);
+      if (len < 2 || i + len > n) fail('JPG 파일이 망가져 있어요');
+      const segStart = i - 2, ds = i + 2, dl = len - 2, segEnd = i + len;
+      i = segEnd;
+      let kept = false;
+      if (m === 0xE0) {
+        if (dl >= 14 && startsWith(b, ds, 'JFIF\u0000')) {
+          if (dl > 14 || b[ds + 12] || b[ds + 13]) found.push(F(b[ds + 12] && b[ds + 13] ? 'JFIF 미리보기' : 'JFIF 추가 데이터', `${dl - 14}바이트`, { flags: ['thumb'] }));
+          const seg = new Uint8Array(18); seg.set([0xFF, 0xE0, 0, 16]); seg.set(b.subarray(ds, ds + 12), 4);
+          out.push(seg); if (insertAt < 0) insertAt = out.length;
+        } else found.push(F(startsWith(b, ds, 'JFXX') ? 'JFIF 작은 미리보기 그림' : 'APP0 조각', `${dl}바이트`, { flags: startsWith(b, ds, 'JFXX') ? ['thumb'] : [] }));
+      } else if (m === 0xE1) {
+        if (dl >= 6 && startsWith(b, ds, 'Exif\u0000\u0000')) {
+          const tiff = b.subarray(Math.min(ds + 6, segEnd), segEnd);
+          const o = exifOrientation(tiff); if (o) orientation = o;
+          if (!onlyOrientation(tiff)) found.push(exifFound(tiff));
+        } else if (startsWith(b, ds, 'http://ns.adobe.com/xap/1.0/')) found.push(F('XMP (사진 정보)', xmlText(b.subarray(ds + 29, segEnd))));
+        else if (startsWith(b, ds, 'http://ns.adobe.com/xmp/extension/')) found.push(F('XMP 이어진 부분', xmlText(b.subarray(ds + 35, segEnd))));
+        else found.push(F('APP1 조각', readableText(b.subarray(ds, segEnd)) || `${dl}바이트`));
+      } else if (m === 0xE2) {
+        if (startsWith(b, ds, 'ICC_PROFILE\u0000')) {
+          if (dl < 14) fail(ICC_ERROR);
+          const part = b[ds + 12], count = b[ds + 13];
+          if ((profileCount && count !== profileCount) || part < 1 || part > count || profileParts.has(part)) fail(ICC_ERROR);
+          profileCount = count; profileParts.set(part, b.subarray(ds + 14, segEnd));
+        } else {
+          if (startsWith(b, ds, 'MPF\u0000')) fail('여러 영상이나 HDR이 담긴 JPG의 화질을 보장할 수 없어요.');
+          found.push(F('APP2 조각', `${dl}바이트`));
+        }
+      } else if (m === 0xEE) {
+        if (dl >= 12 && startsWith(b, ds, 'Adobe')) {
+          if (dl > 12) found.push(F('Adobe 표시 뒤의 추가 데이터', `${dl - 12}바이트`));
+          const seg = new Uint8Array(16); seg.set([0xFF, 0xEE, 0, 14]); seg.set(b.subarray(ds, ds + 12), 4); out.push(seg);
+        } else found.push(F('APP14 조각', `${dl}바이트`));
+      } else if (m >= 0xE3 && m <= 0xEF) {
+        found.push(F(m === 0xEB ? 'C2PA 출처 서명 (APP11)' : m === 0xED ? 'IPTC · 포토샵 정보 (APP13)' : `APP${m - 0xE0} 조각`, readableText(b.subarray(ds, segEnd)) || `${dl}바이트`));
+      } else if (m === 0xFE) found.push(F('주석 (COM)', decodeText(b.subarray(ds, segEnd))));
+      else kept = true;
+      if (!kept) continue;
+      if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) {
+        if (sawSof || dl < 6) fail('JPG 머리가 잘못됐어요');
+        const area = be16(b, ds + 1) * be16(b, ds + 3);
+        if (area < 1 || area > 200000000) fail('지원하지 않는 JPG 크기예요');
+        components = b[ds + 5]; sawSof = true;
+      }
+      const seg = b.subarray(segStart, segEnd);
+      coded.push(seg); out.push(seg);
+      if (m === 0xDA) {
+        if (!sawSof || dl < 4) fail('JPG 그림 정보가 없어요');
+        sawSos = true;
+        let j = i;
+        while (j < n) {
+          if (b[j] === 0xFF && j + 1 < n) {
+            const nx = b[j + 1];
+            if (nx === 0x00 || (nx >= 0xD0 && nx <= 0xD7)) { j += 2; continue; }
+            if (nx === 0xFF) { j++; continue; }
+            break;
+          }
+          j++;
+        }
+        if (j === i) fail('JPG 안에 빈 그림 데이터가 있어요');
+        const ent = b.subarray(i, j); coded.push(ent); out.push(ent); i = j;
+      }
+    }
+    if (!sawSos) fail('JPG 안에 그림 데이터가 없어요');
+    if (!ended) fail('JPG 끝 표시가 없어요. 원본을 다시 받아 주세요.');
+    if (i < n) found.push(F('파일 끝에 덧붙은 데이터', `${n - i}바이트`));
+    if (profileParts.size !== profileCount) fail(ICC_ERROR);
+    return { found, coded: concat(coded), out, insertAt: insertAt < 0 ? 1 : insertAt, orientation, profileParts, profileCount, components };
+  }
+
+  function jpegProfile(icc) {
+    const block = 65519, parts = Math.ceil(icc.length / block), out = [];
+    for (let i = 0; i < parts; i++) {
+      const n = Math.min(block, icc.length - block * i), seg = new Uint8Array(18 + n);
+      seg.set([0xFF, 0xE2, (n + 16) >> 8, (n + 16) & 255]); seg.set(bytesOf('ICC_PROFILE\u0000'), 4);
+      seg[16] = i + 1; seg[17] = parts; seg.set(icc.subarray(i * block, i * block + n), 18); out.push(seg);
+    }
+    return out;
+  }
+
+  function cleanJpeg(b) {
+    const s = jpegSegments(b);
+    const found = s.found, notes = [];
+    let icc = null;
+    if (s.profileCount) {
+      const packed = concat([...s.profileParts.keys()].sort((x, y) => x - y).map(k => s.profileParts.get(k)));
+      if (packed.length > ICC_LIMIT) fail(ICC_ERROR);
+      icc = profile(packed, found); notes.push(PROFILE_NOTE);
+    }
+    const add = [];
+    if (s.orientation >= 2) {
+      const t = minimalTiff(s.orientation), seg = new Uint8Array(4 + 6 + t.length);
+      seg.set([0xFF, 0xE1, 0, 2 + 6 + t.length]); seg.set(bytesOf('Exif\u0000\u0000'), 4); seg.set(t, 10);
+      add.push(seg); notes.push('사진 방향 한 칸만 남겼어요 (그 밖의 EXIF는 모두 삭제). 그림이 눕지 않게 하려는 거예요.');
+    }
+    if (icc) add.push(...jpegProfile(icc));
+    const out = s.out.slice(0, s.insertAt).concat(add, s.out.slice(s.insertAt));
+    return { format: 'JPEG', bytes: concat(out), ext: 'jpg', mime: 'image/jpeg', found, notes, coded: s.coded };
+  }
+
+  // ─────────── WebP ───────────
+  function webpChunks(b) {
+    if (!(ascii(b, 0, 4) === 'RIFF' && ascii(b, 8, 4) === 'WEBP')) fail('WebP 파일이 아니에요');
+    const riff = le32(b, 4);
+    if (riff < 4 || riff > b.length - 8) fail('WebP 길이가 잘못됐어요');
+    const end = 8 + riff, found = [], image = [], coded = [];
+    let p = 12, vp8x = null, icc = null, orient = 0, hasImage = false, hasAlpha = false, alphaFlag = false, lossless = false, losslessAlpha = false;
+    const anim = '움직이는 WebP의 모든 장면은 검사할 수 없어요. 정지 이미지를 골라 주세요.';
+    while (p < end) {
+      if (found.length >= 256) fail('WebP 정보 항목이 너무 많아요');
+      if (end - p < 8) fail('WebP 조각이 잘려 있어요');
+      const tag = ascii(b, p, 4), sz = le32(b, p + 4), start = p + 8;
+      if (sz > end - start - (sz & 1)) fail('WebP 조각이 잘려 있어요');
+      const data = b.subarray(start, start + sz);
+      if (tag === 'VP8X') {
+        if (sz !== 10 || p !== 12) fail('WebP 머리가 잘못됐어요');
+        vp8x = data; if (data[0] & 2) fail(anim); alphaFlag = !!(data[0] & 0x10);
+      } else if (tag === 'ANIM' || tag === 'ANMF') fail(anim);
+      else if (tag === 'VP8 ' || tag === 'VP8L' || tag === 'ALPH') {
+        if (hasImage || !sz) fail('WebP 그림 구조가 잘못됐어요');
+        if (tag === 'ALPH') { if (hasAlpha) fail('WebP 투명도 정보가 중복됐어요'); hasAlpha = true; }
+        else {
+          if ((tag === 'VP8L' && (sz < 5 || data[0] !== 47)) || (tag === 'VP8 ' && sz < 10)) fail('WebP 그림 데이터가 잘못됐어요');
+          if (tag === 'VP8L') { lossless = true; losslessAlpha = !!(data[4] & 0x10); }
+          hasImage = true;
+        }
+        const whole = b.subarray(p, start + sz + (sz & 1));
+        image.push(whole); coded.push(b.subarray(p, start + sz));
+      } else if (tag === 'ICCP') {
+        if (!vp8x || icc) fail(ICC_ERROR);
+        icc = profile(data, found);
+        if (ascii(icc, 16, 4) !== 'RGB ') fail(ICC_ERROR);
+      } else if (tag === 'EXIF') {
+        const skip = sz >= 6 && startsWith(data, 0, 'Exif\u0000\u0000') ? 6 : 0;
+        const tiff = data.subarray(skip);
+        orient = exifOrientation(tiff);
+        if (!onlyOrientation(tiff)) found.push(exifFound(tiff));
+      } else if (tag === 'XMP ') found.push(F('XMP (사진 정보)', xmlText(data.subarray(0, PREVIEW))));
+      else found.push(F(`그 밖의 조각 (${tag.trim()})`, readableText(data.subarray(0, PREVIEW)) || `${sz}바이트`));
+      p = start + sz + (sz & 1);
+    }
+    if (!hasImage) fail('WebP 안에 그림 데이터가 없어요');
+    if (b.length > end) found.push(F('파일 끝에 덧붙은 데이터', `${b.length - end}바이트`));
+    return { found, image, coded: concat(coded), vp8x, icc, orient, alphaFlag, hasAlph: hasAlpha && !!vp8x, anyAlpha: alphaFlag || hasAlpha || losslessAlpha };
+  }
+
+  function buildWebp(w, withIcc, orient) {
+    const parts = [];
+    let flags = 0;
+    if (w.vp8x) {
+      flags = w.vp8x[0] & 0x10;
+      if (withIcc && w.icc) flags |= 0x20;
+      if (orient >= 2) flags |= 0x08;
+      const x = new Uint8Array(18); x.set(bytesOf('VP8X')); putLe32(x, 4, 10); x[8] = flags; x.set(w.vp8x.subarray(4, 10), 12); parts.push(x);
+      if (withIcc && w.icc) { const h = new Uint8Array(8); h.set(bytesOf('ICCP')); putLe32(h, 4, w.icc.length); parts.push(h, w.icc); if (w.icc.length & 1) parts.push(new Uint8Array(1)); }
+    }
+    parts.push(...w.image);
+    if (w.vp8x && orient >= 2) { const t = minimalTiff(orient), h = new Uint8Array(8); h.set(bytesOf('EXIF')); putLe32(h, 4, t.length); parts.push(h, t); }
+    const body = concat(parts), head = new Uint8Array(12);
+    head.set(bytesOf('RIFF')); putLe32(head, 4, body.length + 4); head.set(bytesOf('WEBP'), 8);
+    return concat([head, body]);
+  }
+
+  /** 투명도 조각(ALPH)을 뺀 사본: 브라우저가 불투명으로 풀어서 색을 미리 곱하지 않아요 (손실 WebP) */
+  function opaqueWebp(w) {
+    const v = w.vp8x.slice();
+    v[0] &= ~0x10;
+    return buildWebp(Object.assign({}, w, { image: w.image.filter(c => ascii(c, 0, 4) !== 'ALPH'), vp8x: v }), false, 0);
+  }
+
+  /**
+   * WebP 를 점으로 풀어요. 디코더의 색 변환이 끼지 않게 ICC 는 빼요.
+   * 브라우저는 반투명 점의 색을 미리 곱해 두기도 해서(1 차이), 손실 WebP 는 투명도를 원래 파일에서,
+   * 색은 투명도 조각을 뺀 사본에서 따로 읽어 합쳐요. 무손실 WebP 는 미리 곱하지 않는 읽기(WebGL)를 써요.
+   */
+  async function webpPixels(w, opt) {
+    const px = await opt.decodePixels(buildWebp(w, false, 0), 'image/webp');
+    if (!w.anyAlpha) return Object.assign(px, { exact: true });
+    if (!w.hasAlph) return px;
+    const op = await opt.decodePixels(opaqueWebp(w), 'image/webp');
+    if (op.w !== px.w || op.h !== px.h) fail('WebP를 풀지 못했어요');
+    const a = px.rgba, c = op.rgba, out = new Uint8Array(a.length);
+    for (let i = 0; i < a.length; i += 4) {
+      if (c[i + 3] !== 255) fail('WebP를 풀지 못했어요');
+      out[i] = c[i]; out[i + 1] = c[i + 1]; out[i + 2] = c[i + 2]; out[i + 3] = a[i + 3];
+    }
+    return { w: px.w, h: px.h, rgba: out, exact: true };
+  }
+
+  async function cleanWebp(b, opt) {
+    const w = webpChunks(b);
+    const found = w.found, notes = [];
+    if (w.icc) notes.push(PROFILE_NOTE);
+    const px = await webpPixels(w, opt);
+    const [a, c] = await rgbaStealth(px.w, px.h, px.rgba);
+    if (c && !opt.allowRgb) fail('RGB에 숨은 정보가 있어요. "원본 색값 고정"이 켜져 있어 저장하지 않았어요.');
+    if (!a && !c) {
+      if (w.orient >= 2) notes.push('사진 방향 한 칸만 남겼어요 (그 밖의 EXIF는 모두 삭제).');
+      return { format: 'WEBP', bytes: buildWebp(w, true, w.orient), ext: 'webp', mime: 'image/webp', found, notes, coded: w.coded };
+    }
+    if (a) found.push(a);
+    if (c) found.push(c);
+    notes.push('그림 속 숨은 정보를 지우려고 무손실 PNG로 저장했어요.');
+    if (a) notes.push('투명도 채널은 그대로 두고 마지막 비트만 정리했어요. 완전 투명·불투명은 그대로이고 중간값은 최대 1/255 달라져요.');
+    if (c) notes.push('RGB에서 숨은 정보 범위의 마지막 비트만 정리했어요.');
+    if (!px.exact) fail('이 브라우저에서는 이 WebP의 색을 원본 그대로 읽을 수 없어 저장하지 않았어요. 크롬이나 앱을 써 주세요.');
+    const bytes = await pngFromRgba(px.w, px.h, px.rgba, !!a, c ? c.extent : 0, w.icc, w.orient);
+    return { format: 'PNG', bytes, ext: 'png', mime: 'image/png', found, notes };
+  }
+
+  async function inspectWebp(b, opt) {
+    const w = webpChunks(b);
+    const px = await webpPixels(w, opt);
+    const st = await rgbaStealth(px.w, px.h, px.rgba);
+    return w.found.concat(st.filter(Boolean));
+  }
+
+  // ─────────── 공통 ───────────
+  function format(b) {
+    if (b.length >= 8 && PNG_SIG.every((v, i) => b[i] === v)) return 'PNG';
+    if (b.length >= 3 && b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) return 'JPEG';
+    if (b.length >= 12 && ascii(b, 0, 4) === 'RIFF' && ascii(b, 8, 4) === 'WEBP') return 'WEBP';
+    return null;
+  }
+
+  async function inspect(b, opt) {
+    const f = format(b);
+    if (f === 'PNG') return inspectPng(b);
+    if (f === 'JPEG') return cleanJpeg(b).found;
+    if (f === 'WEBP') return inspectWebp(b, opt);
+    fail('PNG · JPG · WebP 그림만 할 수 있어요');
+  }
+
+  /** 지우고 → 결과를 처음부터 다시 검사해서 남은 게 없을 때만 돌려줘요 */
+  async function clean(b, opt) {
+    const f = format(b);
+    let r;
+    if (f === 'PNG') r = await cleanPng(b, opt);
+    else if (f === 'JPEG') r = cleanJpeg(b);
+    else if (f === 'WEBP') r = await cleanWebp(b, opt);
+    else fail('PNG · JPG · WebP 그림만 할 수 있어요');
+    const left = await inspect(r.bytes, opt);
+    if (left.length) fail(`다시 검사했을 때 삭제 대상 ${left.length}개가 남아 저장하지 않았어요`);
+    if (r.coded) {
+      const again = r.format === 'JPEG' ? jpegSegments(r.bytes).coded : webpChunks(r.bytes).coded;
+      if (!equal(again, r.coded)) fail(PIXEL_ERROR);
+      delete r.coded;
+    }
+    return r;
+  }
+
+  // ─────────── 요약 · 분류 ───────────
+  const ARTIST = /artist\s*:\s*([^,{}\[\]\n\r"\\|:<>()]+)/gi;
+  function artistTags(found) {
+    const out = new Map();
+    for (const f of found) {
+      const text = f.text.replace(/\\{1,4}u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+      for (const m of text.matchAll(ARTIST)) {
+        const name = m[1].trim().replace(/[.\s]+$/, '');
+        if (!name || name.length > 60) continue;
+        if (!out.has(name.toLowerCase())) out.set(name.toLowerCase(), name);
+        if (out.size >= 40) return [...out.values()];
+      }
+    }
+    return [...out.values()];
+  }
+
+  function summary(found) {
+    if (!found.length) return '검사한 항목에서 발견되지 않았어요';
+    const parts = [], shown = found.filter(f => !f.hidden).length, hidden = found.length - shown;
+    if (shown) parts.push(`파일 정보 ${shown}개`);
+    if (hidden) parts.push(`숨은 정보 ${hidden}개`);
+    const a = artistTags(found).length;
+    if (a) parts.push(`작가 태그 ${a}개`);
+    return (found.some(f => /novelai/i.test(f.text)) ? 'NovelAI · ' : '') + parts.join(' · ');
+  }
+
+  const FIELDS = [['EXIF', 'EXIF 사진 정보'], ['GPS', 'GPS 위치'], ['artist', '작가 이름 · 작가 태그'], ['prompt', '프롬프트'], ['negative', '네거티브 프롬프트'],
+    ['model', 'AI 모델'], ['seed', '시드'], ['sampler', '샘플러'], ['settings', '기타 생성 설정'], ['XMP', '확장 정보(XMP)'], ['IPTC', '편집 정보(IPTC · 포토샵)'],
+    ['Comment', '주석(Comment)'], ['Software', '제작 프로그램(Software)'], ['tEXt', 'PNG 일반 글(tEXt)'], ['zTXt', 'PNG 압축 글(zTXt)'], ['iTXt', 'PNG 다국어 글(iTXt)'],
+    ['thumb', '내장 미리보기'], ['alpha', '알파 채널의 숨은 정보'], ['rgb', 'RGB의 숨은 정보'], ['icc', '색 프로필의 부가 정보'], ['other', '그 밖의 파일 정보']];
+  const TOKENS = Object.entries({
+    artist: 'artist|author|creator|dc:creator|by-line', prompt: 'prompt|positive_prompt|base_caption|v4_prompt',
+    negative: 'uc|negative[ _]prompt|v4_negative_prompt|unconditional', model: 'model|model_name|model hash|model_hash',
+    seed: 'seed|extra_noise_seed', sampler: 'sampler|sampler_name', settings: 'steps|scale|guidance_scale|cfg scale|noise_schedule|cfg_rescale|cfg|scheduler',
+    Software: 'software|creatortool', Comment: 'comment|usercomment', GPS: 'gpslatitude|gpslongitude|gpsposition',
+  }).map(([k, v]) => [k, new RegExp(`(?:^|[\\s,{<":])(?:${v})"?\\s*[:=>]`, 'i')]);
+
+  function audit(found) {
+    const result = new Set(), nai = found.some(f => /novelai/i.test(f.text));
+    for (const f of found) {
+      const hits = new Set(f.flags || []), label = f.where;
+      if (f.kind) hits.add(f.kind);
+      if (f.hidden) hits.add(label.includes('stealth_png') ? 'alpha' : 'rgb');
+      else if (label.startsWith('EXIF')) hits.add('EXIF');
+      else if (label.startsWith('XMP')) hits.add('XMP');
+      else if (label.startsWith('IPTC')) hits.add('IPTC');
+      else if (label.startsWith('ICC')) hits.add('icc');
+      else if (label.startsWith('Comment') || label.startsWith('주석')) hits.add('Comment');
+      else if (label.startsWith('Software')) hits.add('Software');
+      else if (label.startsWith('Description') && nai) hits.add('prompt');
+      else if (label.startsWith('Source') && nai) hits.add('model');
+      else if (label.startsWith('parameters') || label.startsWith('workflow')) hits.add('settings');
+      else if (label.startsWith('prompt ·')) hits.add('prompt');
+      else if (label.includes('미리보기')) hits.add('thumb');
+      const key = label.replace(/^글 정보 · /, '').toLowerCase();
+      if (['artist', 'author', 'creator'].includes(key)) hits.add('artist');
+      const raw = f.text.replace(/\\/g, ''), text = label.startsWith('글 정보 · ') ? `${key}: ${raw}` : raw;
+      for (const [id, re] of TOKENS) if (re.test(id === 'prompt' ? text.replace(/negative prompt/gi, 'negative_prompt') : text)) hits.add(id);
+      ARTIST.lastIndex = 0;
+      if (ARTIST.test(f.text)) hits.add('artist');
+      ARTIST.lastIndex = 0;
+      if (nai && /"Source"/i.test(text)) hits.add('model');
+      if (nai && /"Description"/i.test(text)) hits.add('prompt');
+      if (!hits.size || label.startsWith('그 밖') || label.startsWith('글 정보 · ')) hits.add('other');
+      hits.forEach(h => result.add(h));
+    }
+    return result;
+  }
+
+  // ─────────── ZIP (압축 없이 묶기) ───────────
+  function zip(files) {
+    const enc = new TextEncoder(), local = [], central = [];
+    let offset = 0;
+    for (const f of files) {
+      const name = enc.encode(f.name), crc = crc32([f.data]), size = f.data.length;
+      const h = new Uint8Array(30 + name.length), v = new DataView(h.buffer);
+      v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint16(6, 0x0800, true); v.setUint16(8, 0, true);
+      v.setUint16(10, 0, true); v.setUint16(12, 0x21, true); v.setUint32(14, crc, true); v.setUint32(18, size, true); v.setUint32(22, size, true);
+      v.setUint16(26, name.length, true); h.set(name, 30);
+      const c = new Uint8Array(46 + name.length), cv = new DataView(c.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true);
+      cv.setUint16(14, 0x21, true); cv.setUint32(16, crc, true); cv.setUint32(20, size, true); cv.setUint32(24, size, true);
+      cv.setUint16(28, name.length, true); cv.setUint32(42, offset, true); c.set(name, 46);
+      local.push(h, f.data); central.push(c); offset += h.length + size;
+    }
+    const cd = concat(central), end = new Uint8Array(22), ev = new DataView(end.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cd.length, true); ev.setUint32(16, offset, true);
+    return concat([...local, cd, end]);
+  }
+
+  return { CleanFail, format, clean, inspect, artistTags, summary, audit, FIELDS, zip, evenAlpha };
+})();
+if (typeof module !== 'undefined') module.exports = MetaCore;
+
+</script>
+<script>
+{
+const M = MetaCore;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MAX = 80 * 1000 * 1000;
+const items = [];
+let seq = 0, running = false, total = 0, done = 0, downloads = null, dlAsked = null, dlSettled = false;
+// Claude 안에서 열면 저장은 Claude 의 저장 기능으로 (아이폰 앱에서는 공유 시트 → '이미지 저장')
+const isClaude = () => !!(window.claude && typeof window.claude.use === 'function');
+function askDownloads() {
+  if (!dlAsked && isClaude()) dlAsked = window.claude.use('downloads').then(d => d, () => null).then(d => { downloads = d; dlSettled = true; refreshHead(); render(); return d; });
+  return dlAsked;
+}
+const ok = typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
+if (!ok) { $('#old').hidden = false; $('#pick').disabled = true; }
+
+// 설정 기억 (이 브라우저에만)
+try { const p = JSON.parse(localStorage.getItem('meta-eraser') || '{}'); if (p.rename === false) $('#rename').checked = false; } catch (e) {}
+$('#rename').addEventListener('change', () => { try { localStorage.setItem('meta-eraser', JSON.stringify({ rename: $('#rename').checked })); } catch (e) {} });
+
+askDownloads();
+setTimeout(() => { if (!dlAsked && isClaude()) { askDownloads(); render(); } }, 800);
+
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 3800); }
+const size = (n) => n >= 1e6 ? (n / 1e6).toFixed(1) + 'MB' : n >= 1e3 ? Math.round(n / 1e3) + 'KB' : n + 'B';
+const pad = (n, k = 2) => String(n).padStart(k, '0');
+function stamp() { const d = new Date(); return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`; }
+function safeBase(name) { const b = name.replace(/\.[^.]*$/, '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim().replace(/^\.+|\.+$/g, ''); return (b.slice(0, 60) || 'image'); }
+
+// ── 그림을 점으로 풀기: WebGL 로 미리 곱하지 않은 값 그대로 읽어요 (없으면 캔버스) ──
+async function bitmapOf(blob) {
+  try { return await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch (e) {}
+  const url = URL.createObjectURL(blob);
+  try { const img = new Image(); img.src = url; await img.decode(); return img; } catch (e) { throw new M.CleanFail('이 브라우저가 그림을 열지 못했어요'); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+}
+async function decodePixels(bytes, mime) {
+  const src = await bitmapOf(new Blob([bytes], { type: mime }));
+  const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height;
+  try { return readPixels(src, w, h); } finally { if (src.close) src.close(); }
+}
+function readPixels(src, w, h) {
+  if (!w || !h) throw new M.CleanFail('그림 크기를 읽지 못했어요');
+  if (w * h > 24e6) throw new M.CleanFail('원래 해상도로 픽셀을 읽기에는 그림이 너무 커요');
+  try {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const gl = c.getContext('webgl', { premultipliedAlpha: false, antialias: false, preserveDrawingBuffer: true });
+    if (gl && w <= gl.getParameter(gl.MAX_TEXTURE_SIZE) && h <= gl.getParameter(gl.MAX_TEXTURE_SIZE)) {
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) {
+        const px = new Uint8Array(w * h * 4);
+        gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        const err = gl.getError();   // 문맥을 놓기 전에 확인해요 (놓은 뒤에는 늘 오류로 나와요)
+        gl.deleteFramebuffer(fb); gl.deleteTexture(tex);
+        const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+        if (!err) return { w, h, rgba: px, exact: true };
+      }
+    }
+  } catch (e) {}
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(src, 0, 0);
+  return { w, h, rgba: new Uint8Array(ctx.getImageData(0, 0, w, h).data.buffer), exact: false };
+}
+
+// ── 넣기 ──
+const drop = $('#drop');
+$('#pick').addEventListener('change', (e) => { add([...e.target.files]); e.target.value = ''; });
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => add([...(e.dataTransfer?.files || [])]));
+
+function add(files) {
+  if (!ok || !files.length) return;
+  const check = document.querySelector('input[name=mode]:checked').value === 'check';
+  const st = stamp(), rename = $('#rename').checked, allowRgb = !check && !$('#lock').checked;
+  if (!check && !$('#lock').checked) { $('#lock').checked = true; }   // 색값 고정 해제는 이번 한 번만
+  if (done >= total) { total = 0; done = 0; }
+  for (const f of files) {
+    const it = { id: ++seq, n: seq, file: f, name: f.name || '그림', check, state: 'wait', rename, stamp: st, allowRgb };
+    items.unshift(it); total++;
+  }
+  render(); run();
+  toast(`${files.length}장을 ${check ? '살펴볼게요' : '지울게요'}`);
+}
+
+async function run() {
+  if (running) return;
+  running = true;
+  for (;;) {
+    const it = items.slice().reverse().find(x => x.state === 'wait');
+    if (!it) break;
+    it.state = 'work'; drawCard(it); progress();
+    try {
+      if (it.file.size > MAX) throw new M.CleanFail('한 장이 너무 커요. 80MB까지 할 수 있어요.');
+      const b = new Uint8Array(await it.file.arrayBuffer());
+      it.inSize = b.length;
+      if (it.check) {
+        it.found = await M.inspect(b, { decodePixels });
+        it.format = M.format(b);
+        it.url = URL.createObjectURL(it.file);
+      } else {
+        const r = await M.clean(b, { decodePixels, allowRgb: it.allowRgb });
+        it.r = r; it.found = r.found;
+        it.outName = it.rename ? `clean_${it.stamp}_${pad(it.n)}.${r.ext}` : `${safeBase(it.name)}_clean.${r.ext}`;
+        it.url = URL.createObjectURL(new Blob([r.bytes], { type: r.mime }));
+      }
+      it.audit = M.audit(it.found);
+      it.state = 'done';
+    } catch (e) {
+      it.state = 'fail';
+      it.error = e instanceof M.CleanFail ? e.message : `처리하지 못했어요 (${e && e.name || '오류'})`;
+      if (e && e.name === 'RangeError') it.error = '메모리가 모자라요. 그림을 나눠서 해 주세요.';
+    }
+    done++; drawCard(it); progress(); refreshHead();
+    await new Promise(r => setTimeout(r, 0));
+  }
+  running = false;
+  const cleaned = items.filter(x => x.state === 'done' && !x.check && !x.saved).length;
+  if (cleaned) toast(`다 지웠어요 · [저장하기]를 눌러야 저장돼요`);
+}
+
+function progress() {
+  const p = $('#prog');
+  p.hidden = !(total && done < total);
+  $('#progText').textContent = `${Math.min(done + 1, total)} / ${total}장 하는 중… 다 끝날 때까지 이 화면을 열어 두세요`;
+  $('#progBar').style.width = (total ? done / total * 100 : 0) + '%';
+}
+
+// ── 카드 ──
+function render() { $('#list').innerHTML = items.map(cardHtml).join(''); items.forEach(bindCard); refreshHead(); }
+function drawCard(it) {
+  const old = document.getElementById('c' + it.id);
+  if (!old) return render();
+  const open = old.querySelector('details')?.open;
+  old.outerHTML = cardHtml(it);
+  if (open) { const d = document.querySelector(`#c${it.id} details`); if (d) d.open = true; }
+  bindCard(it);
+}
+function cardHtml(it) {
+  let st, cls, lines = [];
+  if (it.state === 'wait' || it.state === 'work') { st = it.state === 'work' ? (it.check ? '살펴보는 중…' : '지우는 중…') : '기다리는 중'; cls = 'wait'; }
+  else if (it.state === 'fail') { st = '⚠ ' + it.error; cls = 'bad'; lines.push(it.check ? '검사 미완료' : '저장할 결과가 없어요 · 원본은 그대로예요'); }
+  else if (it.check) {
+    st = it.found.length ? '발견 · ' + M.summary(it.found) : '✓ 깨끗해요 · 삭제 대상 없음'; cls = it.found.length ? 'bad' : 'ok';
+    lines.push(`${it.format} · ${size(it.inSize)} · 검사만 했어요 (저장 안 함)`, '파일 이름은 따로 확인해 주세요');
+  } else {
+    st = it.found.length ? '✓ 메타데이터 제거완료' : '✓ 제거할 메타데이터 없음'; cls = 'ok';
+    if (it.found.length) lines.push('삭제 · ' + M.summary(it.found));
+    lines.push('결과 파일 재검사 완료 · 잔여 0건');
+    lines.push(`${it.r.format}${it.dims ? ' · ' + it.dims : ''} · ${size(it.inSize)} → ${size(it.r.bytes.length)}`);
+    lines.push(it.saved ? `📁 저장했어요 · ${it.outName}` : '💾 아직 저장 안 함 · [저장하기]를 눌러야 저장돼요');
+    if (!it.rename) lines.push('⚠ 파일 이름에 원본 정보가 남을 수 있어요');
+  }
+  const artists = it.found ? M.artistTags(it.found) : [];
+  const title = !it.check && it.outName && it.rename ? it.outName : it.name;
+  const img = it.url ? `<img class="thumb" src="${esc(it.url)}" alt="" data-dim="${it.id}">` : '<span class="thumb"></span>';
+  let btns = '';
+  if (it.state === 'done' && !it.check) {
+    btns = `<div class="btns"><button class="fill" data-save="${it.id}"${it.saved ? ' disabled' : ''}>${it.saved ? '✓ 저장함' : '💾 저장하기'}</button>` +
+      (canShare() ? `<button data-share="${it.id}">보내기</button>` : '') + '</div>';
+  }
+  let det = '';
+  if (it.state === 'done') {
+    const cats = M.FIELDS.map(([k, label]) => it.audit.has(k)
+      ? `<li class="y${it.check ? ' c' : ''}">${it.check ? '●' : '✓'} ${esc(label)} · ${it.check ? '발견' : '제거완료'}</li>`
+      : `<li class="n">— ${esc(label)}</li>`).join('');
+    const found = it.found.map(f => `${f.hidden ? '🔒' : '📝'} ${f.where}\n${f.text.length > 1500 ? f.text.slice(0, 1500) + ' …' : f.text}`).join('\n\n');
+    const notes = (it.r?.notes || []).map(n => '• ' + n).join('\n');
+    det = `<details><summary>${it.check ? '검사 내역' : '삭제 내역'} · ${M.FIELDS.filter(([k]) => it.audit.has(k)).length}종</summary>
+      <ul class="cats">${cats}</ul>
+      ${artists.length ? `<p class="lines">원본 작가 태그: ${esc(artists.join(', '))}</p>` : ''}
+      <pre class="found">원본 파일: ${esc(it.name)}\n\n${esc(found || '삭제 대상이 없었어요')}${notes ? '\n\n▸ 바꾼 것\n' + esc(notes) : ''}</pre></details>`;
+  }
+  return `<article class="card" id="c${it.id}"><div class="row">${img}<div style="flex:1"><div class="t">${esc(title)}</div><div class="st ${cls}">${esc(st)}</div></div></div>
+    ${lines.length ? `<p class="lines">${esc(lines.join('\n'))}</p>` : ''}${btns}${det}</article>`;
+}
+function bindCard(it) {
+  const el = document.getElementById('c' + it.id); if (!el) return;
+  el.querySelector('[data-save]')?.addEventListener('click', () => saveItems([it]));
+  el.querySelector('[data-share]')?.addEventListener('click', () => shareItem(it));
+  const img = el.querySelector('img[data-dim]');
+  if (img && !it.dims && !it.check) img.addEventListener('load', () => { it.dims = `${img.naturalWidth} × ${img.naturalHeight}`; drawCard(it); }, { once: true });
+}
+
+// ── 저장 ──
+const unsaved = () => items.filter(x => x.state === 'done' && !x.check && !x.saved);
+function refreshHead() {
+  const cleaned = items.filter(x => x.state === 'done' && !x.check), u = unsaved();
+  const fails = items.filter(x => x.state === 'fail').length, checked = items.filter(x => x.check && x.state === 'done').length;
+  $('#head').hidden = !items.length;
+  $('#headTitle').textContent = `결과 ${items.length}장`;
+  $('#headSum').textContent = `지움 ${cleaned.length}장 · 검사 ${checked}장 · 미완료 ${fails}장\n💾 저장 ${cleaned.length - u.length}장 · 아직 저장 안 함 ${u.length}장`;
+  const can = true;
+  $('#saveAll').disabled = !u.length || !can;
+  $('#saveAll').textContent = u.length ? `💾 ${u.length}장 모두 저장` : '✓ 모두 저장했어요';
+  $('#zipAll').disabled = !cleaned.length || !can;
+  $('#saveAll').hidden = !cleaned.length;
+  $('#zipAll').hidden = !cleaned.length || pressMode();
+  $('#saveNote').textContent = pressMode() ? '이 링크 화면에서는 [저장하기]를 누르면 그림이 크게 나와요. 그림을 길게 눌러 저장하세요.'
+    : '지운 사진은 [저장하기]를 눌러야 저장돼요. 여러 장은 ZIP 한 파일로 받는 게 편해요.';
+}
+
+const dlDone = () => dlSettled;
+// 링크로 연 사람 등 버튼 저장이 안 되는 화면: 그림을 크게 보여 주고 길게 눌러 저장하게 해요
+const pressMode = () => isClaude() && dlSettled && !downloads;
+async function saveFile(name, bytes) {
+  if (isClaude()) {
+    await askDownloads(); dlSettled = true;
+    if (!downloads) throw new M.CleanFail('이 화면에서는 버튼으로 저장할 수 없어요. 그림을 길게 눌러 저장해 주세요.');
+    try { await downloads.save({ filename: name, data: new Blob([bytes]) }); return true; }
+    catch (e) {
+      const code = e && e.code;
+      if (code === 'declined') return false;
+      if (code === 'rate_limited') throw new M.CleanFail('저장 창이 이미 열려 있어요. 잠시 뒤 다시 눌러 주세요.');
+      if (code === 'host_unavailable') throw new M.CleanFail('이 앱에서는 저장할 수 없어요. 브라우저나 컴퓨터에서 열어 주세요.');
+      if (code === 'too_large') throw new M.CleanFail('파일이 너무 커서 여기서는 저장할 수 없어요.');
+      throw new M.CleanFail('저장하지 못했어요' + (code ? ` (${code})` : ''));
+    }
+  }
+  const url = URL.createObjectURL(new Blob([bytes], { type: /\.png$/.test(name) ? 'image/png' : /\.jpe?g$/.test(name) ? 'image/jpeg' : /\.webp$/.test(name) ? 'image/webp' : 'application/zip' }));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return true;
+}
+
+let saving = false;
+async function saveItems(list) {
+  if (saving) return toast('저장하는 중이에요');
+  if (isClaude() && !dlSettled) await askDownloads();
+  if (pressMode()) return openSheet(list.filter(it => !it.saved && it.state === 'done' && !it.check));
+  saving = true;
+  let n = 0;
+  try {
+    for (const it of list) {
+      if (it.saved || it.state !== 'done' || it.check) continue;
+      const okSave = await saveFile(it.outName, it.r.bytes);
+      if (!okSave) { toast('저장을 취소했어요'); break; }
+      it.saved = true; n++; drawCard(it); refreshHead();
+      if (!isClaude() && list.length > 1) await new Promise(r => setTimeout(r, 400));
+    }
+    if (n) toast(`${n}장 저장했어요`);
+  } catch (e) { toast(e.message || '저장하지 못했어요'); }
+  saving = false; refreshHead();
+}
+$('#saveAll').addEventListener('click', () => saveItems(unsaved().reverse()));
+$('#zipAll').addEventListener('click', async () => {
+  const list = items.filter(x => x.state === 'done' && !x.check).reverse();
+  if (!list.length || saving) return;
+  saving = true;
+  try {
+    const seen = new Set();
+    const files = list.map(it => { let name = it.outName, k = 1; while (seen.has(name)) name = it.outName.replace(/(\.[^.]+)$/, ` (${k++})$1`); seen.add(name); return { name, data: it.r.bytes }; });
+    if (await saveFile(`MetaEraser_${stamp()}.zip`, M.zip(files))) { list.forEach(it => { it.saved = true; drawCard(it); }); toast(`${list.length}장을 ZIP 한 파일로 저장했어요`); }
+    else toast('저장을 취소했어요');
+  } catch (e) { toast(e.message || '저장하지 못했어요'); }
+  saving = false; refreshHead();
+});
+
+function canShare() {
+  if (isClaude() || !navigator.canShare) return false;
+  try { return navigator.canShare({ files: [new File([new Uint8Array(1)], 'a.png', { type: 'image/png' })] }); } catch (e) { return false; }
+}
+async function shareItem(it) {
+  try { await navigator.share({ files: [new File([it.r.bytes], it.outName, { type: it.r.mime })] }); }
+  catch (e) { if (e && e.name !== 'AbortError') toast('보내기를 열지 못했어요. [저장하기]를 써 주세요'); }
+}
+
+let sheetItems = [];
+function openSheet(list) {
+  if (!list.length) return;
+  sheetItems = list;
+  $('#toast').hidden = true;
+  $('#sheetTitle').textContent = list.length > 1 ? `${list.length}장을 하나씩 길게 눌러 저장하세요` : '그림을 길게 눌러 저장하세요';
+  $('#sheetImgs').innerHTML = list.map(it => `<figure><img src="${esc(it.url)}" alt="${esc(it.outName)}"><figcaption>${esc(it.outName)}</figcaption></figure>`).join('');
+  $('#sheet').hidden = false;
+  $('#sheet .box').scrollTop = 0;
+}
+function closeSheet() { $('#sheet').hidden = true; $('#sheetImgs').innerHTML = ''; sheetItems = []; }
+$('#sheetDone').addEventListener('click', () => {
+  const n = sheetItems.length;
+  sheetItems.forEach(it => { it.saved = true; drawCard(it); });
+  closeSheet(); refreshHead(); toast(`${n}장 저장했어요`);
+});
+$('#sheetClose').addEventListener('click', closeSheet);
+$('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeSheet(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
+
+$('#clear').addEventListener('click', () => {
+  if (done < total) return toast('하는 중이에요. 끝난 뒤에 비워 주세요');
+  const u = unsaved().length;
+  if (u && !document.getElementById('sure')) {
+    const b = $('#clear'); b.textContent = `저장 안 한 ${u}장도 지울까요? 한 번 더 누르면 비워요`; b.id = 'sure';
+    setTimeout(() => { const s = document.getElementById('sure'); if (s) { s.id = 'clear'; s.textContent = '목록 비우기'; } }, 4000);
+    return;
+  }
+  items.forEach(it => it.url && URL.revokeObjectURL(it.url));
+  items.length = 0; total = done = 0; render(); progress();
+  const s = document.getElementById('sure'); if (s) { s.id = 'clear'; s.textContent = '목록 비우기'; }
+});
+window.addEventListener('beforeunload', (e) => { if (unsaved().length || done < total) { e.preventDefault(); e.returnValue = ''; } });
+refreshHead();
+}
+</script>
+</body>
+</html>
